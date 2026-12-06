@@ -1,14 +1,21 @@
+name: vps
+
 services:
-  vps:
+  nix:
     build: .
     working_dir: /project
     cap_add:
       - SYS_ADMIN
     volumes:
       - ../..:/project
-      - ./nix:/nix
+      - nix-store:/nix
+      - nix-cache:/root/.cache/nix
     healthcheck:
       test: ["CMD", "nix", "store", "ping", "--store", "daemon"]
       interval: 5s
       timeout: 5s
       retries: 12
+
+volumes:
+  nix-store:
+  nix-cache:

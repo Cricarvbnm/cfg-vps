@@ -1,9 +1,17 @@
 FROM debian:13
 
-RUN apt-get update \
+RUN --mount=type=cache,id=debian13-apt-cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,id=debian13-apt-lists,target=/var/lib/apt/lists,sharing=locked \
+    rm -f /etc/apt/apt.conf.d/docker-clean \
+    && apt-get update \
     && apt-get install -y --no-install-recommends \
-        systemd-sysv dbus ca-certificates curl git xz-utils nix-setup-systemd \
-    && rm -rf /var/lib/apt/lists/*
+        systemd-sysv \
+        dbus \
+        ca-certificates \
+        curl \
+        git \
+        xz-utils \
+        nix-setup-systemd
 
 RUN printf '\n%s\n' \
     'experimental-features = nix-command flakes' \
