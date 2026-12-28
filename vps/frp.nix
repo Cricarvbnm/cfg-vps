@@ -15,8 +15,7 @@
   };
 
   sops.templates = {
-    # Upstream frp.nix runs with DynamicUser = true; systemd reads EnvironmentFile
-    # as root before dropping privileges, so no static frps user is needed.
+    # DynamicUser = true; systemd reads EnvironmentFile as root before dropping privileges.
     "frps.env" = {
       content = ''
         FRP_AUTH_TOKEN=${config.sops.placeholder."frp/auth_token"}
@@ -47,17 +46,15 @@
     ];
     settings = {
       bindAddr = "::";
-      # 2xxxx range is reserved for tunnel/infrastructure services.
       bindPort = 20000;
-      # Keep tunneled ports on loopback; Caddy is the sole public entry point.
+      # Keep tunneled ports on loopback; expose via Caddy.
       proxyBindAddr = "127.0.0.1";
       auth = {
         method = "token";
-        # frp natively expands Go template env lookups from EnvironmentFile.
         token = "{{ .Envs.FRP_AUTH_TOKEN }}";
       };
       webServer = {
-        # Basic Auth is omitted because Caddy protects this endpoint via Tinyauth.
+        # Protected by Tinyauth in Caddy.
         addr = "127.0.0.1";
         port = 7400;
       };
@@ -75,8 +72,6 @@
     ];
   };
 
-  # Append FRP tunnel subdomain env file here to keep vps/frp.nix self-contained
-  # without modifying vps/caddy.nix.
   systemd.services.caddy.serviceConfig.EnvironmentFile = [
     config.sops.templates."caddy-frp.env".path
   ];
@@ -88,13 +83,13 @@
     '';
     "{$FRP_TUNNEL_1_SUB}" = ''
       reverse_proxy 127.0.0.1:47645 {
-        # Disable response buffering for streaming/SSE backends.
+        # Disable buffering for streaming/SSE.
         flush_interval -1
       }
     '';
     "{$FRP_TUNNEL_2_SUB}" = ''
       reverse_proxy 127.0.0.1:47821 {
-        # Disable response buffering for streaming/SSE backends.
+        # Disable buffering for streaming/SSE.
         flush_interval -1
       }
     '';

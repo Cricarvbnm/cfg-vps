@@ -5,8 +5,7 @@
   ...
 }:
 let
-  # Export stable symlinks so downstream services (e.g. Mihomo via LoadCredential)
-  # do not need to know $DOMAIN or CertMagic's internal directory layout.
+  # Stable cert symlinks for downstream services (e.g. LoadCredential).
   linkCaddyCerts = pkgs.writeShellApplication {
     name = "caddy-link-certs";
     runtimeInputs = [ pkgs.coreutils ];

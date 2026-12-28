@@ -62,8 +62,7 @@ in
   systemd.services.pocket-id = {
     wants = [ "sops-install-secrets.service" ];
     after = [ "sops-install-secrets.service" ];
-    # Upstream appends settingsFile after environmentFile, so its default
-    # APP_URL=http://localhost would override APP_URL unless loaded last.
+    # Load after upstream settingsFile so APP_URL overrides the localhost default.
     serviceConfig.EnvironmentFile = lib.mkAfter [
       config.sops.templates."pocket-id.env".path
     ];
@@ -73,8 +72,7 @@ in
     enable = true;
     settings = {
       SERVER_ADDRESS = "127.0.0.1";
-      # Upstream requires APPURL; leave it empty here to avoid leaking the
-      # domain into /nix/store. tinyauth.env overrides it at runtime.
+      # Overridden at runtime by tinyauth.env so the domain stays out of /nix/store.
       APPURL = "";
       AUTH_TRUSTEDPROXIES = "127.0.0.1/32,::1/128";
       OAUTH_PROVIDERS_POCKETID_SCOPES = "openid email profile groups";
@@ -91,8 +89,7 @@ in
       "sops-install-secrets.service"
       "pocket-id.service"
     ];
-    # Load rendered secrets after upstream settingsFile so TINYAUTH_APPURL
-    # overrides the empty placeholder defined above.
+    # Load after upstream settingsFile so TINYAUTH_APPURL overrides the empty default.
     serviceConfig.EnvironmentFile = lib.mkAfter [
       config.sops.templates."tinyauth.env".path
     ];
