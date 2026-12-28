@@ -93,25 +93,8 @@ Unmatched subdomains under `*.<domain>` are closed with `abort`.
    - An `age` private key at `/etc/sops/age/keys.txt`.
 2. **Replace keys and secrets**:
    - Update the `age` public key in [.sops.yaml](.sops.yaml).
-   - Re-encrypt `secrets/secrets.yaml` with `sops`:
-     ```yaml
-     domain: example.com
-     caddy:
-       duckdns_token: "<duckdns-token>"
-     pocket_id:
-       encryption_key: "<random-encryption-key>"
-     tinyauth:
-       pocketid_client_id: "<oidc-client-id>"
-       pocketid_client_secret: "<oidc-client-secret>"
-     frp:
-       auth_token: "<random-frp-token>"
-       tunnel_1_subdomain: "<hidden-subdomain-1>"
-       tunnel_2_subdomain: "<hidden-subdomain-2>"
-     mihomo:
-       caddy_routes: |
-         # Caddyfile directives for /srv/mihomo subscription routes
-     ```
-   - Supply sops-encrypted `secrets/cfg-mihomo/server.yaml` (YAML with encrypted key `data`) and `secrets/cfg-mihomo/client.tar.gz` (`binary` format), or remove `./mihomo.nix` from [vps/default.nix](vps/default.nix).
+   - Re-encrypt [secrets/secrets.yaml](secrets/secrets.yaml) with your own values (YAML keys remain readable in the file).
+   - Replace [secrets/cfg-mihomo/server.yaml](secrets/cfg-mihomo/server.yaml) and [secrets/cfg-mihomo/client.tar.gz](secrets/cfg-mihomo/client.tar.gz), or remove `./mihomo.nix` from [vps/default.nix](vps/default.nix).
 3. **Apply**:
    ```bash
    nix develop

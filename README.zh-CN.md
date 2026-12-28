@@ -93,25 +93,8 @@ flowchart LR
    - 将 `age` 私钥放在 `/etc/sops/age/keys.txt`。
 2. **替换密钥**：
    - 更新 [.sops.yaml](.sops.yaml) 中的 `age` 公钥。
-   - 使用 `sops` 重新加密 `secrets/secrets.yaml`：
-     ```yaml
-     domain: example.com
-     caddy:
-       duckdns_token: "<duckdns-token>"
-     pocket_id:
-       encryption_key: "<random-encryption-key>"
-     tinyauth:
-       pocketid_client_id: "<oidc-client-id>"
-       pocketid_client_secret: "<oidc-client-secret>"
-     frp:
-       auth_token: "<random-frp-token>"
-       tunnel_1_subdomain: "<hidden-subdomain-1>"
-       tunnel_2_subdomain: "<hidden-subdomain-2>"
-     mihomo:
-       caddy_routes: |
-         # 用于 /srv/mihomo 订阅路由的 Caddyfile 片段
-     ```
-   - 准备 sops 加密的 `secrets/cfg-mihomo/server.yaml`（YAML 中加密键 `data`）和 `secrets/cfg-mihomo/client.tar.gz`（`binary` 格式）；若不使用 Mihomo，可从 [vps/default.nix](vps/default.nix) 移除 `./mihomo.nix`。
+   - 使用 `sops` 重新加密 [secrets/secrets.yaml](secrets/secrets.yaml)（所需字段结构可直接查看该文件，YAML 键名未加密）。
+   - 替换 [secrets/cfg-mihomo/server.yaml](secrets/cfg-mihomo/server.yaml) 与 [secrets/cfg-mihomo/client.tar.gz](secrets/cfg-mihomo/client.tar.gz)，或从 [vps/default.nix](vps/default.nix) 移除 `./mihomo.nix`。
 3. **应用配置**：
    ```bash
    nix develop
