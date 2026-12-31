@@ -7,9 +7,8 @@ stamp=$2
 [ -r "$cert" ] || exit 0
 current=$(sha256sum "$cert" | awk '{print $1}')
 
-if [ -f "$stamp" ] && [ "$(cat "$stamp")" != "$current" ]; then
-  printf '%s\n' "$current" > "$stamp"
+if [ -f "$stamp" ]; then
+  [ "$(cat "$stamp")" != "$current" ] || exit 0
   systemctl try-restart mihomo.service
-elif [ ! -f "$stamp" ]; then
-  printf '%s\n' "$current" > "$stamp"
 fi
+printf '%s\n' "$current" > "$stamp"
