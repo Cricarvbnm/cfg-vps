@@ -24,7 +24,7 @@ flowchart LR
 ## 模块概览
 
 - **Caddy**（`vps/caddy.nix`、`modules/caddy-wildcard.nix`）：泛域名 HTTPS 入口，使用 DuckDNS DNS-01 签发证书并提供声明式子域路由。
-- **Auth**（`vps/auth.nix`）：Pocket ID（OIDC）与 Tinyauth forward-auth，用于保护内部 Web 端点。
+- **Auth**（`vps/auth.nix/`）：Pocket ID（OIDC）与 Tinyauth forward-auth，用于保护内部 Web 端点。
 - **frp**（`vps/frp.nix`）：反向隧道服务端，管理面板接入 Tinyauth，隐藏隧道子域经 Caddy 反代。
 - **Mihomo**（`vps/mihomo.nix/`）：通过 `LoadCredential` 复用 Caddy 的 TLS 证书，并托管 `/srv/mihomo` 订阅文件。
 
@@ -40,15 +40,19 @@ flowchart LR
 ├── vps/
 │   ├── default.nix            # 宿主入口与共享 sops 配置
 │   ├── caddy.nix              # Caddy、DuckDNS DNS-01 与证书软链
-│   ├── auth.nix               # Pocket ID 与 Tinyauth
+│   ├── auth.nix/
+│   │   ├── default.nix        # Auth 模块入口
+│   │   ├── pocket-id.nix      # Pocket ID OIDC 服务
+│   │   └── tinyauth.nix       # Tinyauth forward-auth 与 Caddy 路由
 │   ├── frp.nix                # frps 与隧道反代路由
 │   └── mihomo.nix/
-│       ├── default.nix        # Mihomo 服务、LoadCredential 证书与续签定时器
-│       ├── client.nix         # 订阅部署与 Caddy 路由
+│       ├── default.nix        # Mihomo 服务与 LoadCredential 证书
+│       ├── cert-watch.nix     # 每日证书续签检查服务与定时器
 │       ├── cert-watch.sh      # 每日证书变更检查
+│       ├── client.nix         # 订阅部署与 Caddy 路由
 │       └── deploy-client.sh   # /srv/mihomo 暂存与替换脚本
 ├── secrets/                   # sops + age 加密密钥
-├── shell.nix                  # 开发环境（system-manager、sops、age）
+├── shell.nix                  # 开发环境（system-manager、sops、age、nixfmt、shellcheck、deadnix、statix）
 └── LICENSE                    # MIT 许可证
 ```
 

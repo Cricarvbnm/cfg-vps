@@ -24,7 +24,7 @@ flowchart LR
 ## Modules
 
 - **Caddy** (`vps/caddy.nix`, `modules/caddy-wildcard.nix`): Wildcard HTTPS ingress with DuckDNS DNS-01 TLS and declarative subdomain routing.
-- **Auth** (`vps/auth.nix`): Pocket ID (OIDC) and Tinyauth forward-auth for internal web endpoints.
+- **Auth** (`vps/auth.nix/`): Pocket ID (OIDC) and Tinyauth forward-auth for internal web endpoints.
 - **frp** (`vps/frp.nix`): Reverse tunnel server with its dashboard behind Tinyauth and hidden tunnel routes proxied by Caddy.
 - **Mihomo** (`vps/mihomo.nix/`): Proxy service sharing Caddy's TLS certificates via `LoadCredential`, plus `/srv/mihomo` subscription hosting.
 
@@ -40,15 +40,19 @@ flowchart LR
 ├── vps/
 │   ├── default.nix            # Host entry point and shared sops config
 │   ├── caddy.nix              # Caddy, DuckDNS DNS-01, and cert symlinks
-│   ├── auth.nix               # Pocket ID and Tinyauth
+│   ├── auth.nix/
+│   │   ├── default.nix        # Auth module entry point
+│   │   ├── pocket-id.nix      # Pocket ID OIDC provider
+│   │   └── tinyauth.nix       # Tinyauth forward-auth and Caddy routes
 │   ├── frp.nix                # frps and tunnel reverse-proxy routes
 │   └── mihomo.nix/
-│       ├── default.nix        # Mihomo service, LoadCredential certs, and renewal timer
-│       ├── client.nix         # Subscription deployment and Caddy routes
+│       ├── default.nix        # Mihomo service and LoadCredential certs
+│       ├── cert-watch.nix     # Daily certificate renewal service and timer
 │       ├── cert-watch.sh      # Daily certificate renewal check
+│       ├── client.nix         # Subscription deployment and Caddy routes
 │       └── deploy-client.sh   # Staging and swap script for /srv/mihomo
 ├── secrets/                   # sops + age encrypted secrets
-├── shell.nix                  # Dev shell (system-manager, sops, age)
+├── shell.nix                  # Dev shell (system-manager, sops, age, nixfmt, shellcheck, deadnix, statix)
 └── LICENSE                    # MIT License
 ```
 
