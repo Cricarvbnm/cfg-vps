@@ -48,6 +48,26 @@
         default = self.systemConfigs.x86_64-linux;
       };
 
+      checks = forAllSystems (
+        system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          system-config = self.systemConfigs.${system};
+
+          formatting = pkgs.runCommand "check-formatting" { nativeBuildInputs = [ pkgs.nixfmt ]; } ''
+            find ${self} -type f -name '*.nix' -exec nixfmt --check {} +
+            touch $out
+          '';
+
+          shellcheck = pkgs.runCommand "check-shellcheck" { nativeBuildInputs = [ pkgs.shellcheck ]; } ''
+            shellcheck ${self}/vps/mihomo.nix/*.sh
+            touch $out
+          '';
+        }
+      );
+
       devShells = forAllSystems (
         system:
         let
