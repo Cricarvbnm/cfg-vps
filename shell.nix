@@ -4,5 +4,9 @@ pkgs.mkShellNoCC {
     systemManager
     sops
     age
+    nixfmt
+    shellcheck
+    deadnix
+    statix
   ];
 }
