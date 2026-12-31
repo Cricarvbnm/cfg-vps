@@ -71,9 +71,9 @@ in
     wildcard.domain = "{$DOMAIN}";
   };
 
-  systemd.services.caddy = {
+  systemd.services.caddy = rec {
     wants = [ "sops-install-secrets.service" ];
-    after = [ "sops-install-secrets.service" ];
+    after = wants;
     serviceConfig.ExecStartPre = [ "${linkCaddyCerts}/bin/caddy-link-certs" ];
   };
 }

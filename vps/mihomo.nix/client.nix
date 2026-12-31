@@ -26,7 +26,7 @@ in
       format = "binary";
       owner = "root";
       group = "root";
-      mode = "0640";
+      mode = "0400";
       restartUnits = [ "mihomo-client.service" ];
     };
 
@@ -39,11 +39,11 @@ in
     };
   };
 
-  systemd.services.mihomo-client = {
+  systemd.services.mihomo-client = rec {
     description = "Deploy Mihomo subscription archive contents";
     wantedBy = [ "sops-install-secrets.service" ];
     wants = [ "sops-install-secrets.service" ];
-    after = [ "sops-install-secrets.service" ];
+    after = wants;
     before = [ "caddy.service" ];
     serviceConfig = {
       Type = "oneshot";
@@ -81,9 +81,9 @@ in
     '';
   };
 
-  systemd.services.caddy = {
+  systemd.services.caddy = rec {
     wants = [ "mihomo-client.service" ];
-    after = [ "mihomo-client.service" ];
+    after = wants;
     serviceConfig.ExecStartPre = [ "${pkgs.coreutils}/bin/test -d /srv/mihomo" ];
   };
 }

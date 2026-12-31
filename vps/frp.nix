@@ -61,15 +61,12 @@
     };
   };
 
-  systemd.services.frp = {
+  systemd.services.frp = rec {
     wants = [
       "network-online.target"
       "sops-install-secrets.service"
     ];
-    after = [
-      "network-online.target"
-      "sops-install-secrets.service"
-    ];
+    after = wants;
   };
 
   systemd.services.caddy.serviceConfig.EnvironmentFile = [
